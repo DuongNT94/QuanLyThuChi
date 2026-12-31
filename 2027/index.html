@@ -307,10 +307,31 @@ const SHEET_TAB = '2027';
 const PIN_CODE = '1224'; // ← ĐỔI PIN Ở ĐÂY
 
 // Danh mục được tải động từ Google Sheets
-let DANH_MUC = [];
+const DANH_MUC = [
+  "Ăn uống",
+  "Ăn vặt",
+  "Bảo dưỡng xe",
+  "Chuyển nội bộ",
+  "Doanh thu",
+  "Đi lại",
+  "Điều chỉnh",
+  "Grab-Doanh thu",
+  "Grab-Nạp vốn",
+  "Hiếu hỉ",
+  "Khác",
+  "Làm đẹp",
+  "Mua sắm",
+  "Nạp điện thoại",
+  "Nhà ở",
+  "Trả nợ",
+  "Vay",
+  "Xăng xe",
+  "Y tế",
+  "Giải trí"
+];
 
 // Google Apps Script Web App URL — điền vào sau khi deploy
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx_kN2l0yuBmouJvaEC4duEjr4SihzRUiy6dm3tSfBl50IrSywLpj47eEaTBaXEgb_s/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6xOXb5kIJFtU1MpGCgoSSMDuWBbDQ_Tm8fnCL5yTtqAXkhrFxzqNcyacYzLcW2DqQ/exec';
 // =============================================
 
 // STATE
@@ -351,8 +372,8 @@ function checkPin() {
 // INIT APP
 function initApp() {
   setNow();
+  renderDanhMuc();
   startClock();
-  loadDanhMuc();
 
   // Format số tiền
   document.getElementById('sotien').addEventListener('input', function() {
@@ -361,58 +382,6 @@ function initApp() {
   });
 }
 
-// TẢI DANH MỤC TỪ GOOGLE SHEETS
-function loadDanhMuc() {
-  const grid = document.getElementById('danhmuc-grid');
-
-  grid.innerHTML = '<div style="color:#888;font-size:13px;">Đang tải danh mục...</div>';
-
-  const callbackName = 'nhanDanhMuc_' + Date.now();
-
-  const script = document.createElement('script');
-
-  const timeout = setTimeout(() => {
-    cleanup();
-    grid.innerHTML = '<div style="color:#ff3b30;font-size:13px;">Không tải được danh mục. Hãy tải lại trang.</div>';
-  }, 15000);
-
-  function cleanup() {
-    clearTimeout(timeout);
-    script.remove();
-    delete window[callbackName];
-  }
-
-  window[callbackName] = function(data) {
-    cleanup();
-
-    if (!data || !data.success || !Array.isArray(data.categories)) {
-      grid.innerHTML = '<div style="color:#ff3b30;font-size:13px;">Lỗi tải danh mục.</div>';
-      showToast('Không tải được danh mục', 'error');
-      return;
-    }
-
-    DANH_MUC = data.categories;
-
-    if (DANH_MUC.length === 0) {
-      grid.innerHTML = '<div style="color:#888;font-size:13px;">Chưa có danh mục.</div>';
-      return;
-    }
-
-    renderDanhMuc();
-  };
-
-  script.onerror = function() {
-    cleanup();
-    grid.innerHTML = '<div style="color:#ff3b30;font-size:13px;">Lỗi kết nối danh mục. Hãy tải lại trang.</div>';
-    showToast('Lỗi kết nối Google Sheets', 'error');
-  };
-
-  script.src = APPS_SCRIPT_URL
-    + '?callback=' + callbackName
-    + '&_=' + Date.now();
-
-  document.head.appendChild(script);
-}
 
 function setNow() {
   const now = new Date();
